@@ -1,37 +1,32 @@
 import 'package:flutter/material.dart';
 
 void main() {
-  List<int> ages = [5, 7, 30, 41, 60, 72];
-  int total = 0;
-  print("Длина списка ages ${ages.length}");
-  print("ages[0]: ${ages[0]}");
+  Car myCar = new Car(model: "Toyota");
+  print(myCar.color);
+  myCar.drive();
 
-  ages.forEach((age) {
-    if (age < 60) {
-      print(age);
-    } else {
-      print("Старость не радость");
-    }
-  });
+  var taxi = Car(model: "Hongqi");
+  taxi.model = "Changang";
+  taxi.year = 2025;
+  taxi.color = 'Deep Purple';
+  taxi.drive();
 
-  var elderly = ages.where((age) => age >= 60);
-  print(elderly);
-
-  var old = ages.firstWhere((age) => age >= 60);
-  print(old);
-
-  var isEveryOld = ages.every((age) => age >= 60);
-  print("Есть ли пожилые: $isEveryOld");
-
-  var isAnyOld = ages.any((age) => age >= 60);
-  print("Все ли пожилые: $isAnyOld");
-
-  List<int> pupulationsMil = [100, 55, 1800, 2500];
-
-  var isEvetyMegapolis = pupulationsMil.every((city) => city >= 1000);
-  print("Все ли мегаполисы: $isEvetyMegapolis");
+  var yourCar = Car(color: "Orange White", model: "Kia", year: 2026);
+  yourCar.drive();
 
   runApp(const MainApp());
+}
+
+class Car {
+  String color;
+  String model;
+  int year;
+
+  Car({this.color = 'White', required this.model, this.year = 2014});
+
+  void drive() {
+    print("Поехали на $model ($color; $year года!)");
+  }
 }
 
 class MainApp extends StatelessWidget {
