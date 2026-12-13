@@ -1,25 +1,49 @@
 import 'package:flutter/material.dart';
 
 void main() {
-  // var student1 = Student(
-  //   firstname: "Elom",
-  //   grades: [90, 100, 90, 65],
-  //   course: 4,
-  // );
-  // print(student1.average());
-  // student1.printResult();
+  var student1 = Student(
+    firstname: "Elom",
+    grades: [90, 100, 90, 65],
+    course: 4,
+  );
+  print(student1.average());
+  student1.printResult();
+  student1.sayHello();
 
-  // var student2 = Student(firstname: "Elom", grades: []);
+  var student2 = Student(firstname: "Jason", grades: []);
   // print(student2.average());
-  // student2.printResult();
+  student2.printResult();
+  // student2.course = 1;
+  print("${student2.firstname} is studying in ${student2.university}!");
+  print(
+    "${student2.firstname} is studying in ${student2.university ?? "Unknow palace"} !",
+  );
+  student2.university = "NU";
+  print("${student2.firstname} is studying in ${student2.university ?? 0} !");
+  print(student2.university!.length);
 
-  var superCar = SportCar(color: "White", model: "Tesla", year: 2026);
-  superCar.drive();
-  superCar.turboBoost();
+  // Student? student3;
+  // print("student3?.firstname = ${student3?.firstname ?? "Has no name"}");
 
-  var teslaCar = Tesla();
-  teslaCar.charge();
-  teslaCar.drive();
+  // student3 = Student(firstname: "Zack", grades: []);
+  // print("student3?.firstname = ${student3?.firstname ?? "Has no name"}");
+  // print(student3.firstname);
+  // print(student3.firstname.length);
+  // print(student2.course);
+
+  // var superCar = SportCar(color: "White", model: "Tesla", year: 2026);
+  // superCar.drive();
+  // superCar.turboBoost();
+
+  // var teslaCar = Tesla();
+  // teslaCar.charge();
+  // teslaCar.drive();
+
+  // String? firstName;
+  // String? lastName = "Petrov";
+  // print(firstName);
+  // print(lastName);
+  // print(lastName.length);
 
   runApp(const MainApp());
 }
@@ -59,12 +83,18 @@ class Tesla implements Electric {
   }
 }
 
-class Student {
+class Student with Greeter {
   String firstname;
-  int course;
+  int? course;
   List<int> grades;
+  String? university;
 
-  Student({required this.firstname, required this.grades, this.course = 0});
+  Student({
+    required this.firstname,
+    required this.grades,
+    this.course,
+    this.university,
+  });
 
   double average() {
     int sum = 0;
@@ -82,6 +112,10 @@ class Student {
       "${this.firstname} ($course course) has average grade ${this.average()}",
     );
   }
+}
+
+mixin Greeter {
+  void sayHello() => print("Hello");
 }
 
 class MainApp extends StatelessWidget {
