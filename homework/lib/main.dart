@@ -1,140 +1,179 @@
 import 'package:flutter/material.dart';
 
 void main() {
-  // Меню
-  Map<String, double> menu = {
-    'Эспрессо': 800.0,
-    'Латте': 1200.5,
-    'Капучино': 1150.0,
-  };
+  // Заказ с промокодом
+  var order = Order(baristaName: 'John', promoCode: 'COFFEE10');
+  order.addDrink(
+    Coffee(
+      name: 'Латте',
+      price: 1200.5,
+      size: 'M',
+      supplements: ['карамель', 'миндальное молоко'],
+    ),
+  );
+  order.addDrink(Coffee(name: 'Эспрессо', price: 800.0));
+  order.addDrink(Tea(name: 'Зеленый', price: 600.0, lemon: true));
+  order.printCheck();
 
-  String baristaName = 'John';
-  String drink = 'Латте';
-  String size = 'M';
-  int cups = 3;
-  bool loyaltyCard = true;
-  String payment = 'qr';
+  Payment payment = CardPayment();
+  payment.pay(order.getTotal());
 
-  // Добавки
-  List<String> supplements = ['карамель', 'миндальное молоко'];
-  supplements.add('корица');
-  supplements.remove('корица');
+  // Заказ без промокода
+  var order2 = Order(baristaName: 'John');
+  order2.addDrink(Coffee(name: 'Капучино', price: 1150.0, size: 'L'));
+  order2.printCheck();
 
-  // выводим меню
-  print('=========== МЕНЮ ===========');
-  menu.forEach((name, price) {
-    print('$name — $price тг');
-  });
-
-  // where - где напитки дешевле 1200
-  List<String> cheapDrinks = menu.keys
-      .where((name) => (menu[name] ?? 0) < 1200)
-      .toList();
-  print('Недорогие напитки: ${cheapDrinks.join(', ')}');
-
-  // for - нумерованный список добавок
-  print('Ваши добавки:');
-  for (int i = 0; i < supplements.length; i++) {
-    print('${i + 1}. ${supplements[i]}');
-  }
-
-  // Проверяем, есть ли напиток в меню
-  if (menu.containsKey(drink)) {
-    double drinkPrice = menu[drink] ?? 0;
-    double cupPrice = drinkPrice + sizeExtra(size) + supplements.length * 150;
-    double sum = cupPrice * cups;
-    int discount = getDiscount(loyaltyCard, sum);
-    double total = sum - sum * discount / 100;
-
-    // while — готовим чашки по одной
-    int cup = 1;
-    while (cup <= cups) {
-      print('Готовим чашку $cup из $cups...');
-      cup++;
-    }
-
-    print('''
-=========== ЧЕК: Coffee Break ===========
-Бариста: $baristaName
-Напиток: $drink ($size)
-Добавки: ${supplements.join(', ')} (${supplements.length} шт.)
-${sweetCoffee(supplements)}
-Цена за чашку: $cupPrice тг
-Количество чашек: $cups
-${checkCups(cups)}
-Сумма: $sum тг
-Скидка: $discount%
-Итого: $total тг
-Оплата: ${getPayment(payment)}
-Бонусы: ${getBonuses(loyaltyCard, cups)}
-=========================================
-''');
-  } else {
-    print('Нет в меню');
-  }
+  Payment payment2 = CashPayment();
+  payment2.pay(order2.getTotal());
 
   runApp(const MainApp());
 }
 
-// Надбавка за размер
-int sizeExtra(String size) {
-  switch (size) {
-    case 'M':
-      return 200;
-    case 'L':
-      return 400;
-    default:
-      return 0;
+// Общий напиток
+abstract class Drink {
+  String name;
+  double price;
+  String size;
+
+  Drink({required this.name, required this.price, this.size = 'S'});
+
+  // Надбавка за размер
+  int sizeExtra() {
+    switch (size) {
+      case 'M':
+        return 200;
+      case 'L':
+        return 400;
+      default:
+        return 0;
+    }
+  }
+
+  double getPrice() {
+    return price + sizeExtra();
+  }
+
+  String description();
+}
+
+class Coffee extends Drink {
+  List<String> supplements;
+
+  Coffee({
+    required super.name,
+    required super.price,
+    super.size = 'S',
+    this.supplements = const [],
+  });
+
+  // Добавки по 150 тг
+  @override
+  double getPrice() {
+    return price + sizeExtra() + supplements.length * 150;
+  }
+
+  @override
+  String description() {
+    if (supplements.isEmpty) {
+      return 'Кофе $name ($size) — ${getPrice()} тг';
+    }
+    return 'Кофе $name ($size) + ${supplements.join(', ')} — ${getPrice()} тг';
   }
 }
 
-// Скидка
-int getDiscount(bool loyaltyCard, double sum) {
-  if (loyaltyCard) {
-    return 10;
-  } else if (sum >= 5000) {
-    return 5;
-  } else {
+class Tea extends Drink {
+  bool lemon;
+
+  Tea({
+    required super.name,
+    required super.price,
+    super.size = 'S',
+    this.lemon = false,
+  });
+
+  @override
+  String description() {
+    if (lemon) {
+      return 'Чай $name ($size) с лимоном — ${getPrice()} тг';
+    }
+    return 'Чай $name ($size) — ${getPrice()} тг';
+  }
+}
+
+// Заказ
+class Order {
+  String baristaName;
+  String? promoCode;
+  List<Drink> _drinks = [];
+
+  Order({required this.baristaName, this.promoCode});
+
+  void addDrink(Drink drink) {
+    _drinks.add(drink);
+  }
+
+  double getSum() {
+    double sum = 0;
+    for (var drink in _drinks) {
+      sum += drink.getPrice();
+    }
+    return sum;
+  }
+
+  // Скидка только если есть промокод
+  int getDiscount() {
+    if (promoCode == null) return 0;
+    if (promoCode == 'COFFEE10') return 10;
     return 0;
   }
-}
 
-// Способ оплаты
-String getPayment(String payment) {
-  switch (payment) {
-    case 'card':
-      return 'картой';
-    case 'cash':
-      return 'наличными';
-    default:
-      return 'по QR-коду';
+  double getTotal() {
+    double sum = getSum();
+    return sum - sum * getDiscount() / 100;
+  }
+
+  // от 5 чашек — подарок
+  String checkCups() {
+    if (_drinks.length >= 5) {
+      return 'Подарок: печенье!';
+    } else {
+      return 'Возьмите 5 чашек, получите печенье';
+    }
+  }
+
+  void printCheck() {
+    print('=========== ЧЕК: Coffee Break ===========');
+    print('Бариста: $baristaName');
+    for (int i = 0; i < _drinks.length; i++) {
+      print('${i + 1}. ${_drinks[i].description()}');
+    }
+    print('''
+Количество чашек: ${_drinks.length}
+${checkCups()}
+Сумма: ${getSum()} тг
+Промокод: ${promoCode ?? 'нет'}
+Скидка: ${getDiscount()}%
+Итого: ${getTotal()} тг
+=========================================''');
   }
 }
 
-// Сладкий кофе, если есть карамель
-String sweetCoffee(List<String> supplements) {
-  if (supplements.contains('карамель')) {
-    return 'Сладкий кофе';
-  } else {
-    return 'Обычный кофе';
+// Оплата
+abstract class Payment {
+  void pay(double sum);
+}
+
+class CardPayment implements Payment {
+  @override
+  void pay(double sum) {
+    print('Оплата: картой — $sum тг');
   }
 }
 
-// бонусы — 50 за чашку, если есть карта
-int getBonuses(bool loyaltyCard, int cups) {
-  if (loyaltyCard) {
-    return cups * 50;
-  } else {
-    return 0;
-  }
-}
-
-// от 5 чашек — подарок
-String checkCups(int cups) {
-  if (cups >= 5) {
-    return 'Подарок: печенье!';
-  } else {
-    return 'Возьмите 5 чашек, получите печенье';
+class CashPayment implements Payment {
+  @override
+  void pay(double sum) {
+    print('Оплата: наличными — $sum тг');
   }
 }
 
