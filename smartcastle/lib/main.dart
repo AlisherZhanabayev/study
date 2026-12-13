@@ -1,13 +1,6 @@
 import 'package:flutter/material.dart';
 
 void main() {
-  var account = Account();
-  print(account.balance);
-  account.withdraw(500);
-  print(account.balance);
-  account.withdraw(500);
-  // account.balance = 1000;
-  print(account.balance);
   runApp(const MainApp());
 }
 
@@ -31,8 +24,104 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Hello World!'))),
+    return MaterialApp(
+      home: Scaffold(
+        appBar: AppBar(
+          title: const Text(
+            'SmartCastle',
+            style: TextStyle(color: Colors.white),
+          ),
+          leading: const Icon(Icons.arrow_back, color: Colors.white),
+          backgroundColor: Color.fromARGB(255, 26, 71, 150),
+          actions: const [
+            Icon(Icons.search, color: Colors.white),
+            SizedBox(width: 16),
+            Icon(Icons.more_vert, color: Colors.white),
+            SizedBox(width: 16),
+          ],
+          centerTitle: true,
+          // elevation: 4.0,
+        ),
+        body: Center(
+          child: (Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Image.asset(
+                'assets/Flutter_logo.svg.webp',
+                width: 300,
+                height: 300,
+                fit: BoxFit.cover,
+              ),
+              Text(
+                'Hello SmartCastle!',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontFamily: 'Roboto',
+                  fontStyle: FontStyle.italic,
+                  fontWeight: FontWeight.w300,
+                  color: Colors.blueAccent,
+                  decoration: TextDecoration.underline,
+                ),
+                textAlign: TextAlign.center,
+              ),
+
+              ElevatedButton(
+                child: Text("Сохранить"),
+                onPressed: () {
+                  print("Elevated Button pressed");
+                },
+              ),
+              TextButton(
+                child: Text('Отменить'),
+                onPressed: () {
+                  print("Text Button pressed");
+                },
+              ),
+            ],
+          )),
+        ),
+        // body: Center(
+        // child: Text(
+        //   'Hello SmartCastle!',
+        //   style: TextStyle(
+        //     fontSize: 24,
+        //     fontFamily: 'Roboto',
+        //     fontStyle: FontStyle.italic,
+        //     fontWeight: FontWeight.w300,
+        //     color: Colors.blueAccent,
+        //     decoration: TextDecoration.underline,
+        //   ),
+        //   textAlign: TextAlign.center,
+        // ),
+        // child: Icon(Icons.home, size: 250, color: Colors.blueAccent),
+        // child: Image.asset(
+        //   'assets/Flutter_logo.svg.webp',
+        //   width: 200,
+        //   height: 200,
+        //   fit: BoxFit.cover,
+        // ),
+        // child: (ElevatedButton(
+        //   child: Text("ElevatedButton"),
+        //   // onPressed: () {
+        //   //   print("Elevated Button pressed");
+        //   // },
+        //   onPressed: null,
+        // )),
+        // child: TextButton(
+        //   child: Text('Отменить'),
+        //   onPressed: () {
+        //     print("Text Button pressed");
+        //   },
+        // child: IconButton(
+        //   onPressed: () {
+        //     print("Icon Button pressed");
+        //   },
+        //   icon: Icon(Icons.save),
+        //   iconSize: 50,
+        //   color: Color.fromARGB(255, 58, 97, 166),
+        // ),
+        // ),
+      ),
     );
   }
 }
