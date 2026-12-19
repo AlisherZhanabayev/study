@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:smartcastle/contacts.dart';
 import 'package:smartcastle/flutter_page.dart';
+import 'package:smartcastle/grid_page.dart';
 
 class MenuPage extends StatefulWidget {
   const new({super.key});
@@ -13,7 +14,7 @@ class _MenuPageState extends State<MenuPage> {
   int _currentIndex = 0;
 
   final List<Widget> _pages = [
-    Center(child: Text('Главная', style: TextStyle(fontSize: 24))),
+    GridPage(),
     ContactsPage(),
     // Center(child: Text('Профиль', style: TextStyle(fontSize: 24))),
     FlutterPage(),
