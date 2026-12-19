@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:smartcastle/contacts.dart';
+import 'package:smartcastle/flutter_page.dart';
 
 class MenuPage extends StatefulWidget {
   const new({super.key});
@@ -15,7 +16,7 @@ class _MenuPageState extends State<MenuPage> {
     Center(child: Text('Главная', style: TextStyle(fontSize: 24))),
     ContactsPage(),
     // Center(child: Text('Профиль', style: TextStyle(fontSize: 24))),
-    Center(child: Text('Настройки', style: TextStyle(fontSize: 24))),
+    FlutterPage(),
   ];
 
   @override
