@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:smartcastle/contacts.dart';
+import 'package:smartcastle/contacts_page.dart';
 import 'package:smartcastle/flutter_page.dart';
 import 'package:smartcastle/grid_page.dart';
 
