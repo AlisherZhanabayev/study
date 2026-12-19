@@ -23,7 +23,18 @@ class _MenuPageState extends State<MenuPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('SmartCastle', style: TextStyle(color: Colors.white)),
-        leading: const Icon(Icons.arrow_back, color: Colors.white),
+        // leading: const Icon(Icons.arrow_back, color: Colors.white),
+        leading: Builder(
+          builder: (context) {
+            return IconButton(
+              onPressed: () {
+                Scaffold.of(context).openDrawer();
+              },
+              icon: const Icon(Icons.menu),
+              color: Colors.white,
+            );
+          },
+        ),
         backgroundColor: Color.fromARGB(255, 26, 71, 150),
         actions: const [
           Icon(Icons.search, color: Colors.white),
@@ -34,6 +45,51 @@ class _MenuPageState extends State<MenuPage> {
         centerTitle: true,
       ),
       body: _pages[_currentIndex],
+      drawer: Drawer(
+        child: ListView(
+          children: [
+            DrawerHeader(
+              decoration: BoxDecoration(
+                color: Color.fromARGB(255, 26, 71, 150),
+              ),
+              child: Text(
+                'Меню',
+                style: TextStyle(color: Colors.white, fontSize: 24),
+              ),
+            ),
+            ListTile(
+              leading: Icon(Icons.home),
+              title: Text('Главная'),
+              onTap: () {
+                setState(() {
+                  _currentIndex = 0;
+                });
+                Navigator.pop(context);
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.contacts),
+              title: Text('Контакты'),
+              onTap: () {
+                setState(() {
+                  _currentIndex = 1;
+                });
+                Navigator.pop(context);
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.settings),
+              title: Text('Настройки'),
+              onTap: () {
+                setState(() {
+                  _currentIndex = 2;
+                });
+                Navigator.pop(context);
+              },
+            ),
+          ],
+        ),
+      ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
         onTap: (index) => {
